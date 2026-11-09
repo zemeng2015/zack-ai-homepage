@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>A review comment is not a review outcome | Zack Wang</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="../index.html">ZW</a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="../index.html#work">Work</a>
+        <a href="../index.html#writing">Writing</a>
+        <a href="../index.html#profile">Profile</a>
+        <a href="../index.html#contact">Contact</a>
+      </nav>
+    </header>
+    <main class="section article">
+      <p class="eyebrow">AI Engineering Reflection | November 9, 2026</p>
+      <h1>A review comment is not a review outcome</h1>
+      <p class="hero-text">
+        As AI code review becomes routine, the tempting dashboard asks how often it ran. The more useful
+        question is whether it helped a developer make a change that survived the rest of the delivery path.
+      </p>
+
+      <article class="article-body">
+        <p>
+          I have seen how easily a helpful developer tool can be reduced to an adoption number. A team turns
+          on an assistant, the number of suggestions rises, and somebody can honestly say that the rollout is
+          active. But that tells us very little about the work: were the comments relevant, did engineers
+          change the code for the right reason, and did the change make the service safer to evolve?
+        </p>
+        <p>
+          GitHub made a small but important move this week. Its repository-level Copilot metrics can now
+          report review comments evaluated at merge, comments developers addressed, the resulting addressed
+          rate, and pull requests that merged without a later human change request. The counts can also be
+          split by severity, review tier, comment type, and whether repository customization such as skills,
+          MCP servers, or instructions was involved. This is not proof of AI quality. It is a welcome signal
+          that the product surface is moving from activity toward the consequence of activity.
+        </p>
+
+        <h2>Action is evidence, not a verdict</h2>
+        <p>
+          An addressed-rate metric is better than counting applied suggestions because engineers often act in
+          ways a one-click counter cannot see: they edit the code themselves, ask another tool to make the
+          change, or defer it to a follow-up pull request. That matters in a real Java service, where a
+          credible review note may lead to a stronger assertion, a changed exception path, or a test written
+          beside—not inside—the suggested diff.
+        </p>
+        <p>
+          Still, an action is not the same as a good outcome. Developers can address a weak comment simply to
+          clear a queue. A low addressed rate can mean noisy findings, but it can also mean the reviewer was
+          correctly cautious on a codebase with strong existing controls. And a pull request with no later
+          human change request is not automatically safe; the later reviewer may have lacked the domain
+          context, or the defect may only appear under production traffic. The metric becomes useful when it
+          opens a concrete investigation rather than closes one.
+        </p>
+
+        <h2>Keep the denominator close to the decision</h2>
+        <p>
+          For an AI-assisted testing workflow, I would not blend every generated test, review comment, and
+          merged change into one success score. I would choose a narrow cohort: for example, test-only pull
+          requests against a known family of Spring services. For each reviewed finding, record its category,
+          severity, whether a person considered it valid, how it was resolved, and whether it led to a
+          follow-up defect or revert. The result is small enough to inspect and specific enough to improve.
+        </p>
+        <p>
+          The timing matters as much as the fields. GitHub's new counts are evaluated when the pull request
+          merges, not when the comment is posted. That is a sensible reminder that review is a workflow with
+          a lag. A daily chart of comments created measures supply; a merge-cohort chart measures what made it
+          through a decision. I would add a third, slower window for post-merge signals: test regressions,
+          reopened defects, and rollback or incident links. None is a perfect label. Together they are harder
+          to game than comment volume.
+        </p>
+
+        <h2>Customization needs an experiment, not a story</h2>
+        <p>
+          The new breakdown by review tier and customization is especially relevant to enterprise teams.
+          Repository instructions, skills, and tool connections can make an AI reviewer more aware of local
+          conventions. They can also add hidden cost, stale policy, or irrelevant context. If a customized
+          reviewer produces more addressed high-severity findings but also doubles review time, the correct
+          conclusion depends on the workflow and the risk surface. There is no universal “more context wins”
+          rule.
+        </p>
+        <p>
+          I would treat each customization as a versioned product change. Run it on a defined repository
+          cohort, preserve a baseline, and compare precision, reviewer minutes, time to merge, and escaped
+          issues. Review a small sample of both addressed and ignored comments with engineers. If the change
+          merely increases activity, remove it. If it repeatedly catches a class of issue that humans value,
+          keep it and document the boundary of that claim.
+        </p>
+
+        <h2>Build the feedback loop before the dashboard</h2>
+        <p>
+          Limited builder time argues for a modest first version: one repository, one change type, and a
+          weekly review of ten to twenty completed pull requests. The artifact should be a compact table, not
+          a platform: finding, context version, human disposition, code action, merge result, and any later
+          signal. A few honest labels—useful, duplicate, wrong, missing context, or deferred—will improve a
+          review workflow faster than broad claims about productivity.
+        </p>
+        <p>
+          The goal is not to make every AI comment actionable. A good reviewer should sometimes find nothing,
+          and a good engineering team should sometimes disagree. The goal is to learn which limited review
+          claims reliably change a real decision for the better. That is the bridge from an AI feature people
+          try to an engineering capability a product team can responsibly depend on.
+        </p>
+
+        <h2>Source</h2>
+        <ul>
+          <li><a href="https://github.blog/changelog/2026-11-05-usage-metrics-api-adds-code-review-details-and-addressed-rate/" target="_blank" rel="noreferrer">GitHub Changelog: Usage metrics API adds code review details and addressed rate</a></li>
+        </ul>
+      </article>
+    </main>
+  </body>
+</html>
