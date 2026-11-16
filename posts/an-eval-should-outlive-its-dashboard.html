@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>An eval should outlive its dashboard | Zack Wang</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="../index.html">ZW</a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="../index.html#work">Work</a>
+        <a href="../index.html#writing">Writing</a>
+        <a href="../index.html#profile">Profile</a>
+        <a href="../index.html#contact">Contact</a>
+      </nav>
+    </header>
+    <main class="section article">
+      <p class="eyebrow">AI Engineering Reflection | November 16, 2026</p>
+      <h1>An eval should outlive its dashboard</h1>
+      <p class="hero-text">
+        A hosted evaluation screen can speed up an AI prototype. It should never be the only place where a
+        team knows what good behavior means.
+      </p>
+
+      <article class="article-body">
+        <p>
+          The more AI engineering I do, the less I want a quality claim to live only in a vendor console.
+          A dashboard is useful for trying a prompt, comparing a few runs, and helping a product conversation
+          happen quickly. But the durable asset is not the screen. It is the chosen examples, the expected
+          behavior, the grader logic, the version of the workflow under test, and the human decisions that
+          explain an ambiguous result.
+        </p>
+        <p>
+          That distinction feels timely because OpenAI's Evals platform is already read-only and is scheduled
+          to shut down on November 30. The company points developers toward code-based workflows and datasets.
+          I do not read this as a warning against hosted tooling. I read it as a useful production test: if a
+          tool changes, can a team still rerun the cases that justified a release, understand the score, and
+          compare the next model or prompt change fairly?
+        </p>
+
+        <h2>The product is the evaluation contract</h2>
+        <p>
+          An evaluation becomes portable when its meaning is explicit enough to move. For a small
+          JTestGen-style Java test workflow, that contract might contain a repository fixture, the selected
+          uncovered behavior, the allowed write boundary, an expected Maven result, and a review rubric for
+          whether the generated test protects a meaningful outcome. For a retrieval assistant, it might be a
+          redacted question, an approved source set, a citation requirement, and a disposition for answers
+          that are technically plausible but unsafe to act on.
+        </p>
+        <p>
+          None of that requires a grand evaluation platform. It does require resisting the shortcut of storing
+          the important parts as a screenshot, an unnamed dashboard run, or a score whose grader cannot be
+          inspected. A numeric result is only evidence when a reviewer can see the case, the criterion, and
+          enough execution context to challenge the result.
+        </p>
+
+        <h2>Separate the reusable asset from the runner</h2>
+        <p>
+          I would keep a small evaluation pack in the repository or another versioned store: inputs and
+          expected structured outputs; reference documents or immutable fixture identifiers; deterministic
+          assertions; rubric versions for subjective checks; and a manifest that records the prompt, model,
+          tool contract, and policy version. The runner may be a CI job, a provider SDK, or a hosted product.
+          That choice should be replaceable without rewriting what the team is trying to prove.
+        </p>
+        <p>
+          This is not an argument to build every grader from scratch. Hosted trace grading and human-labeling
+          interfaces can be excellent accelerators. The practical boundary is ownership: export the labeled
+          examples, define the grading rule outside a proprietary click path where possible, and record the
+          raw result needed to reproduce a release decision. If moving runners loses the semantics of the
+          test, the team adopted a demo convenience as production infrastructure.
+        </p>
+
+        <h2>Portability does not mean false precision</h2>
+        <p>
+          The temptation is to respond with a large, universal benchmark. That is usually the wrong first
+          move. AI workflows change at the edges: a tool schema shifts, a retrieval source ages, or a policy
+          exception appears. A static set of tidy examples can create more confidence than knowledge. Keep a
+          small smoke suite for regressions, then add cases from real reviewed failures with the sensitive data
+          removed or represented by safe fixtures. Tag each case by the decision it protects: correctness,
+          grounding, authorization, safe tool use, latency, or cost.
+        </p>
+        <p>
+          For enterprise delivery, this also gives different people a clear role. Engineers own repeatable
+          execution and versioning. Domain reviewers own whether examples still represent the business.
+          Security and operations teams can inspect the tool and data boundaries. Product can decide which
+          outcomes are worth paying to improve. A dashboard score is then a shared signal, rather than a
+          number that only the person who configured a vendor account can interpret.
+        </p>
+
+        <h2>A small migration drill is worth doing now</h2>
+        <p>
+          My practical next step would be modest: select one workflow that matters, export ten to twenty
+          representative cases and their human labels, put a manifest beside the workflow code, and run the
+          same pack through one alternate runner. Compare the result by category, not only by average score.
+          Document what could not be reproduced and why. The gaps will reveal whether the missing asset is
+          data, a grader, a trace field, an approval rule, or simply a decision that was never written down.
+        </p>
+        <p>
+          AI engineering will keep producing better consoles, models, and orchestration layers. Teams should
+          use them. But the quality evidence behind a customer-facing workflow has to remain theirs. An eval
+          earns its place in a production system when it can survive a new dashboard and still tell the team
+          whether the product became safer, more useful, or merely different.
+        </p>
+
+        <h2>Sources</h2>
+        <ul>
+          <li><a href="https://developers.openai.com/api/docs/guides/evals" target="_blank" rel="noreferrer">OpenAI API documentation: Working with evals</a></li>
+          <li><a href="https://openai.com/index/introducing-agentkit/" target="_blank" rel="noreferrer">OpenAI: AgentKit update and Evals transition</a></li>
+        </ul>
+      </article>
+    </main>
+  </body>
+</html>
