@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>An agent should wake on a fact, not a timer | Zack Wang</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="../index.html">ZW</a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="../index.html#work">Work</a>
+        <a href="../index.html#writing">Writing</a>
+        <a href="../index.html#profile">Profile</a>
+        <a href="../index.html#contact">Contact</a>
+      </nav>
+    </header>
+    <main class="section article">
+      <p class="eyebrow">AI Engineering Reflection | November 23, 2026</p>
+      <h1>An agent should wake on a fact, not a timer</h1>
+      <p class="hero-text">
+        A useful engineering agent should not spend its life asking whether anything changed. It should be
+        called when a meaningful fact changes, then decide—inside clear boundaries—whether work is warranted.
+      </p>
+
+      <article class="article-body">
+        <p>
+          My default instinct when building a small automation is often a scheduled loop: check a pull request,
+          look for a failed build, inspect an inbox, and do something if there is new work. It is easy to ship,
+          especially with limited time. It is also a poor long-term contract. Most runs find nothing. The ones
+          that do find something start from an increasingly stale snapshot, and the workflow quietly turns into
+          a mixture of wasted requests, token spend, and arbitrary delay.
+        </p>
+        <p>
+          GitHub's new Event Streams preview made that familiar problem more concrete. It lets an agent wait for
+          pull-request events such as a submitted review, a new commit, a merge conflict, or a check-suite
+          change, rather than repeatedly polling for updates. The immediate benefit is lower rate-limit and
+          token pressure. The more important idea is architectural: an event gives an AI workflow a reason to
+          wake up that a team can name, inspect, and govern.
+        </p>
+
+        <h2>An event is a cue, not an instruction</h2>
+        <p>
+          This distinction matters. “A review was submitted” should not mean “make every requested change.” It
+          should mean “load the current pull-request state, classify the new feedback, and decide whether a
+          bounded next action is appropriate.” By the time an agent receives an event, a developer may have
+          pushed a newer commit, dismissed a comment, or changed the branch protection rules. The event is a
+          signal to reconcile state, not permission to replay an old plan.
+        </p>
+        <p>
+          I would design the handler like any other enterprise workflow: use the event identifier to deduplicate;
+          read the authoritative resource again; bind any proposed change to its commit SHA or version; and
+          record a terminal disposition such as ignored, summarized, drafted, blocked, or escalated. If the
+          event arrives twice, arrives late, or is followed immediately by another update, the result should be
+          safe and understandable. An agent that is triggered precisely but acts on stale facts is merely a
+          faster polling loop.
+        </p>
+
+        <h2>Start with one useful wake-up rule</h2>
+        <p>
+          The opportunity is not to connect every event in a developer platform to an LLM. That creates a
+          noisy, expensive assistant whose priorities are unclear. For a Java test-generation or CI-remediation
+          workflow, I would begin with a single rule: when a designated CI check fails on a draft pull request,
+          collect the changed files, the failing test output, and the current commit; classify whether the
+          failure is in a permitted repair category; then prepare a bounded diagnosis or patch proposal.
+        </p>
+        <p>
+          A passing check should usually produce no model work at all. A failure outside the supported category
+          should become a concise handoff, not an improvisational repair attempt. A new commit should cancel or
+          supersede the earlier job. Those choices turn “agent responsiveness” into an operational policy: which
+          facts matter, what context may be read, which effects are allowed, and when a human must take over.
+        </p>
+
+        <h2>Measure latency to a useful decision</h2>
+        <p>
+          Polling interval is a convenient metric because it is easy to count. It is not the outcome a product
+          owner cares about. The meaningful measure is elapsed time from a qualifying fact to a useful,
+          reviewable decision: a diagnosis attached to the correct commit, a draft test with a Maven result, or
+          an explicit escalation with the relevant evidence. Pair that with the share of events ignored safely,
+          duplicate deliveries suppressed, agent jobs cancelled by newer state, and reviewer acceptance of the
+          proposed work.
+        </p>
+        <p>
+          This is also where the cost conversation becomes more honest. Event-driven triggering can reduce idle
+          model calls, but it can increase burstiness when a busy repository changes rapidly. A queue, per-repo
+          concurrency limit, cancellation policy, and budget ceiling still matter. The goal is not real-time AI
+          everywhere. It is timely attention when the workflow can make a credible contribution.
+        </p>
+
+        <h2>Where I land</h2>
+        <p>
+          The exciting part of event-driven agent tooling is not that an assistant can react faster. It is that
+          teams can move from vague background automation to explicit, auditable work triggers. Each trigger can
+          have an owner, a payload contract, an allowed action set, a cancellation rule, and a human fallback.
+        </p>
+        <p>
+          That is a good fit for enterprise AI delivery: let an agent sleep when there is nothing to decide;
+          wake it on a fact that matters; make it verify the present before acting; and keep its response small
+          enough for the next engineer to trust or reject quickly.
+        </p>
+
+        <h2>Source</h2>
+        <ul>
+          <li><a href="https://github.blog/changelog/2026-11-17-github-event-streams-is-now-in-preview/" target="_blank" rel="noreferrer">GitHub Changelog: GitHub Event Streams is now in preview</a></li>
+        </ul>
+      </article>
+    </main>
+  </body>
+</html>
