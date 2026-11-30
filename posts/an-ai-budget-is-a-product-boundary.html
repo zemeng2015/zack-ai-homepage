@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>An AI budget is a product boundary | Zack Wang</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="../index.html">ZW</a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="../index.html#work">Work</a>
+        <a href="../index.html#writing">Writing</a>
+        <a href="../index.html#profile">Profile</a>
+        <a href="../index.html#contact">Contact</a>
+      </nav>
+    </header>
+    <main class="section article">
+      <p class="eyebrow">AI Engineering Reflection | November 30, 2026</p>
+      <h1>An AI budget is a product boundary</h1>
+      <p class="hero-text">
+        Once an AI workflow can spend money automatically, its budget is no longer a finance setting at the edge.
+        It is part of the product contract: who can use it, what it promises, and how it fails safely.
+      </p>
+
+      <article class="article-body">
+        <p>
+          When I prototype an AI-assisted engineering workflow, I usually begin by making one case useful: generate a
+          focused Java test, explain a failed build, or prepare a reviewable patch. The next step is often to run it
+          automatically. That is where a small technical decision becomes an operating decision. A workflow that is
+          invoked for every pull request, retries on ambiguous output, and scans a large repository is not just a
+          helpful assistant anymore. It is a metered product surface with a real owner.
+        </p>
+        <p>
+          GitHub made that boundary more visible this week. From December 30, Copilot code reviews for licensed
+          members whose organization has not chosen a policy will default to billing the repository-owning
+          organization. GitHub also documents that organization-funded review requires paid AI-credit usage, can be
+          constrained by organization, cost-center, or enterprise budgets, and stops when the applicable limit is
+          exhausted. It is a billing change, but the engineering lesson is broader: the team that enables a shared AI
+          workflow needs to decide what service it is willing to provide before usage quietly becomes somebody else’s
+          variable bill.
+        </p>
+
+        <h2>Shared funding changes the default question</h2>
+        <p>
+          Individual quotas make experimentation feel personal: I choose to ask the model for another answer, so I
+          consume my allowance. Organization funding is different. A repository rule can request reviews without a
+          developer thinking about the marginal cost; a bot can create a pull request; and a burst of activity can
+          turn a harmless default into a material spend. The useful question is not “can we afford AI?” It is “which
+          workflow outcomes are valuable enough that the organization should fund them consistently?”
+        </p>
+        <p>
+          That distinction prevents two weak extremes. One is letting every feature run until finance notices an
+          invoice. The other is imposing a tiny global cap that makes a useful safety check disappear halfway through
+          the month. Neither is a product policy. A policy names the supported use case, the audience, the expected
+          volume, the quality evidence, and the behavior at the limit.
+        </p>
+
+        <h2>A budget limit needs a graceful failure path</h2>
+        <p>
+          “Stop usage when the budget is reached” is a sensible guardrail, not a complete design. If an automatic
+          code-review service simply vanishes, developers may merge without the check they thought was present, or
+          waste time rerunning an unavailable workflow. The product should make the state obvious: this review was
+          skipped because the paid budget is exhausted; the required deterministic checks still ran; and a developer
+          can use a defined fallback such as human review, a lower-cost classifier, or a queued retry after approval.
+        </p>
+        <p>
+          The same applies to a JTestGen-style test workflow. I would not promise that every uncovered class receives
+          a generated test. I would promise a bounded service: eligible modules, a maximum number of attempts, a
+          test-only write scope, Maven verification, and a clear result for unsupported or exhausted cases. A budget
+          breach then reduces a nonessential assist while preserving the CI facts and the human delivery path.
+        </p>
+
+        <h2>Put spend controls beside quality controls</h2>
+        <p>
+          Cost should not be a separate dashboard that engineers never see. For each AI-enabled workflow, I would
+          record a small operating contract: the funded trigger, model or effort ceiling, token or attempt limit,
+          expected outcome, cost owner, and fallback. Then watch spend alongside the measures that justify it—accepted
+          fixes, reviewer minutes saved, failed tests caught, time to a useful diagnosis, and escaped defects. A low
+          unit cost is not a win if the workflow creates noisy reviews; a high unit cost may be reasonable if it
+          reliably catches a release-blocking issue.
+        </p>
+        <p>
+          This also makes optimization less superstitious. A team can lower effort for routine pull requests, reserve
+          deeper analysis for risky changes, cap concurrency during a busy release, or remove an automatic trigger
+          that rarely produces an accepted outcome. These are product decisions informed by evidence, not blunt
+          mandates to “use fewer tokens.”
+        </p>
+
+        <h2>Start with one funded promise</h2>
+        <p>
+          The practical first move is small. Choose one repository and one AI action that a team already values—for
+          example, a review of changed authentication code or a bounded diagnosis after a designated Maven check
+          fails. Set a monthly limit with an explicit owner, define the required non-AI fallback, and publish a short
+          weekly report of spend, completions, accepted outcomes, and budget-triggered skips. Review it after a month
+          before widening the rule.
+        </p>
+        <p>
+          Better models will make it tempting to automate more of the development path. The durable advantage will
+          come from making each funded capability legible: what it does, who pays for it, what evidence earns its
+          cost, and what happens when it cannot run. An AI budget is not merely a ceiling on experimentation. It is a
+          boundary that turns an impressive demo into a service a team can choose to depend on.
+        </p>
+
+        <h2>Sources</h2>
+        <ul>
+          <li><a href="https://github.blog/changelog/2026-11-25-copilot-code-review-billing-will-default-to-the-organization/" target="_blank" rel="noreferrer">GitHub Changelog: Copilot code review billing will default to the organization</a></li>
+          <li><a href="https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/code-review" target="_blank" rel="noreferrer">GitHub Docs: Copilot code review billing and budget behavior</a></li>
+        </ul>
+      </article>
+    </main>
+  </body>
+</html>
