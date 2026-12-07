@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Latency is a product requirement, not a model setting | Zack Wang</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="../index.html">ZW</a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="../index.html#work">Work</a>
+        <a href="../index.html#writing">Writing</a>
+        <a href="../index.html#profile">Profile</a>
+        <a href="../index.html#contact">Contact</a>
+      </nav>
+    </header>
+    <main class="section article">
+      <p class="eyebrow">AI Engineering Reflection | December 7, 2026</p>
+      <h1>Latency is a product requirement, not a model setting</h1>
+      <p class="hero-text">
+        Choosing a faster AI service tier changes the promise a workflow makes to its users. That choice belongs in
+        product and engineering design—not as an invisible flag in a client library.
+      </p>
+
+      <article class="article-body">
+        <p>
+          When I build an AI-assisted workflow alongside a full engineering schedule, speed is seductive. A response
+          that arrives while I still remember the failing Maven test feels useful; the same response ten minutes later
+          can feel like an interruption. It is easy to conclude that the right answer is simply to use the fastest
+          available model setting. But a shorter wait is only valuable when it changes a real decision, and it always
+          has a cost in capacity, reliability assumptions, or money.
+        </p>
+        <p>
+          OpenAI made that decision more visible this week by adding organization-level settings to choose which
+          optional service tiers projects may use, alongside controls for user-owned and service-account API keys.
+          The feature looks administrative, but it exposes an architectural truth: an inference tier is not merely an
+          SDK parameter. Once a project can use a premium or low-latency path, that project has been given a different
+          operating envelope. Someone should be able to explain why.
+        </p>
+
+        <h2>Fast is not the same as urgent</h2>
+        <p>
+          A pull-request author waiting for a focused explanation of a newly failed check has an interactive problem.
+          The value falls quickly if the answer arrives after they have switched tasks. A nightly attempt to generate
+          tests for an uncovered Java package has a batch problem. It may tolerate a longer queue, retries, or a less
+          expensive model if it returns before the next workday. Treating both cases as “an AI call” obscures the
+          product requirement that should choose the service level.
+        </p>
+        <p>
+          This is why I would start with a latency budget expressed in workflow terms, not a provider feature name:
+          diagnose a qualifying CI failure within two minutes; return a draft test before a developer leaves the pull
+          request; summarize overnight evaluation drift by morning. The budget does not mean every request must hit
+          the target. It means the team can measure whether the user-facing promise is holding and decide what to do
+          when it is not.
+        </p>
+
+        <h2>Make tier selection an explicit routing rule</h2>
+        <p>
+          The durable implementation is a small routing policy, owned in the application rather than copied into
+          every prompt call. It should classify the work, select an allowed tier and model, set a time limit, and name
+          the fallback. For example, an interactive code explanation may use the approved fast tier with a strict
+          timeout. A repository-wide test discovery job may enter a queue and use the standard tier. A request that
+          cannot meet its target should return a clear asynchronous state, not quietly burn more premium capacity.
+        </p>
+        <p>
+          This separation matters when a provider changes availability, when a team introduces a new model, or when a
+          regulated project needs a tighter policy. The workflow contract stays legible: what kind of work is this,
+          how quickly does the user need a result, what resource class may it consume, and what happens under pressure?
+          An administrator can then restrict the available tiers without turning an application outage into a surprise
+          code change.
+        </p>
+
+        <h2>Measure the wait that users actually feel</h2>
+        <p>
+          Provider-side latency is useful, but it is not the whole experience. For agent workflows I would measure
+          elapsed time from the qualifying event to the useful artifact: a diagnosis attached to the current commit, a
+          validated test draft, or a clearly stated escalation. Break that time into queueing, model work, tool calls,
+          and human review. A faster model will not repair a slow source checkout, a serial tool chain, or a result
+          that needs three rounds of clarification.
+        </p>
+        <p>
+          Quality must travel with the timing metric. A fast explanation that sends a developer down the wrong path is
+          worse than a slower, grounded one. For a JTestGen-style flow, I would compare accepted test drafts and Maven
+          verification outcomes across routing choices, then look at median and tail time to a reviewable result. That
+          gives a product owner a real tradeoff: is the faster path improving delivery, or simply producing output more
+          quickly?
+        </p>
+
+        <h2>Keep the degraded path honest</h2>
+        <p>
+          A service tier restriction or capacity problem should not create invisible behavior. If the interactive path
+          is unavailable, say whether the job was queued, routed to a slower supported tier, or declined because the
+          task no longer meets its safety or usefulness bar. Preserve deterministic checks and the ordinary human
+          delivery path. An assistant may be delayed; a required build should not become ambiguous because a model
+          setting changed.
+        </p>
+        <p>
+          The next practical step is modest: pick one workflow, write its user-visible latency target, and define its
+          tier, timeout, and fallback in one place. Review a week of traces before optimizing anything. If the target
+          is routinely missed, fix the largest contributor—queueing, context assembly, tool execution, or the model
+          route—rather than assuming a more expensive setting is the answer.
+        </p>
+        <p>
+          Better inference infrastructure will keep making responsiveness easier to buy. The engineering discipline is
+          to buy it only where it supports a promise users can feel and a team can verify. Latency is not a model
+          setting. It is part of the product contract.
+        </p>
+
+        <h2>Source</h2>
+        <ul>
+          <li><a href="https://developers.openai.com/api/docs/changelog" target="_blank" rel="noreferrer">OpenAI API Changelog: organization service-tier and API-key settings</a></li>
+        </ul>
+      </article>
+    </main>
+  </body>
+</html>
