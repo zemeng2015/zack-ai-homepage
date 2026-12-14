@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>An AI SDK upgrade is a workflow migration | Zack Wang</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="../index.html">ZW</a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="../index.html#work">Work</a>
+        <a href="../index.html#writing">Writing</a>
+        <a href="../index.html#profile">Profile</a>
+        <a href="../index.html#contact">Contact</a>
+      </nav>
+    </header>
+    <main class="section article">
+      <p class="eyebrow">AI Engineering Reflection | December 14, 2026</p>
+      <h1>An AI SDK upgrade is a workflow migration</h1>
+      <p class="hero-text">
+        A major AI client release can change more than Java types. It can alter how an application assembles context,
+        handles failures, receives structured output, and proves that a workflow is still safe to run.
+      </p>
+
+      <article class="article-body">
+        <p>
+          In ordinary backend work, upgrading a client library is often pleasantly boring: read the release notes,
+          resolve compiler errors, run the suite, deploy. I want that habit to remain boring. But an AI client sits
+          closer to product behavior than most SDKs do. It helps decide what context reaches a model, how a tool call
+          becomes an action, how an answer is parsed, and which failures are retried. A version change can therefore
+          change a workflow even when the business code still compiles.
+        </p>
+        <p>
+          OpenAI released version 5.0 of its Java SDK this week, with a standalone Responses API package, updated
+          runtime dependencies, improved extensibility, and removal of retired APIs. None of that is a reason to
+          panic-upgrade. It is a useful signal that the client boundary is evolving with the platform. For a Java team,
+          the right unit of change is not the Maven coordinate. It is the user-facing workflow behind it.
+        </p>
+
+        <h2>The compiler sees only one kind of breakage</h2>
+        <p>
+          A compiler is excellent at finding a deleted method or an incompatible constructor. It cannot tell me that a
+          new default changes retry timing, that a response now arrives through a different event shape, or that a
+          formerly optional field is no longer present in the same place. Those details matter when the result feeds a
+          test draft, a support diagnosis, or a proposed change in a production system.
+        </p>
+        <p>
+          This is especially easy to miss in AI work because an apparently successful request is weak evidence. A
+          call can return 200, the JSON can deserialize, and the product can still become worse: tool arguments may
+          be interpreted differently, a parser may accept a partial answer, or the application may lose the metadata
+          it needs to explain what happened. The migration test is not “did the model answer?” It is “did the
+          workflow reach the same safe, useful, reviewable outcome under known conditions?”
+        </p>
+
+        <h2>Keep the provider client behind a small Java boundary</h2>
+        <p>
+          I would avoid letting SDK request and response objects leak through a Spring service layer. Instead, define
+          a narrow application interface around the outcome the product needs: request a grounded diagnosis, draft a
+          test proposal, or classify a document with evidence. The adapter owns SDK configuration, request mapping,
+          timeouts, retry classification, and response normalization. The rest of the application owns the workflow
+          rules.
+        </p>
+        <p>
+          That boundary is not abstraction for its own sake. It gives a migration one place to compare behavior and
+          one place to record the provider version, model route, request policy, and raw-safe trace reference. It also
+          keeps a product decision from accidentally becoming an SDK default. If an upgrade exposes a new Responses
+          API surface, a team can adopt it deliberately rather than having its business services learn a provider
+          vocabulary all at once.
+        </p>
+
+        <h2>Test the seams that model quality cannot repair</h2>
+        <p>
+          Before changing production traffic, I would run a compact migration suite at the adapter boundary. Include
+          representative inputs, expected structured fields, simulated rate-limit and timeout responses, malformed
+          tool arguments, and a tool result that arrives late or fails. Where possible, use recorded fixtures rather
+          than live calls so the suite isolates client behavior from model variance and cost.
+        </p>
+        <p>
+          Then add a small workflow check above it. In a JTestGen-style flow, that means a known Java class reaches a
+          candidate test, the candidate remains inside the permitted write scope, and Maven performs the final
+          verification. For an enterprise assistant, it may mean a citation survives normalization, a write action
+          still stops for approval, and an unavailable provider produces the documented fallback. These are ordinary
+          integration tests, but they protect the parts that make an AI feature dependable.
+        </p>
+
+        <h2>Roll out the dependency like a product change</h2>
+        <p>
+          A prudent rollout does not require a giant platform project. Start with a versioned adapter and a small
+          corpus of real-but-sanitized cases. Run old and new clients in shadow mode for read-only work, compare
+          normalized outputs and operational signals, and inspect disagreements that would change a human decision.
+          Promote only after the new path preserves the required guardrails and does not create an unexpected latency,
+          error, or cost regression.
+        </p>
+        <p>
+          The comparison should be narrow enough to act on: parse success, schema-valid output, tool-call rejection,
+          fallback activation, time to a reviewable artifact, and downstream verification. It does not need to crown a
+          universal winner. It needs to answer whether this release is safe for this workflow. That is a more useful
+          question than whether an SDK is “latest.”
+        </p>
+
+        <h2>Make upgrade ownership explicit</h2>
+        <p>
+          The practical next step for a Java team is simple: inventory the AI client versions and the workflows they
+          serve; pick the highest-value workflow; and write a one-page migration note naming its adapter owner,
+          fixtures, acceptance checks, rollout switch, and rollback condition. This creates a small release record
+          that product, platform, and security colleagues can understand.
+        </p>
+        <p>
+          AI platforms will keep changing quickly, and SDKs should improve with them. The teams that benefit will not
+          treat every release as either a blind dependency refresh or a reason to freeze. They will treat it as a
+          controlled workflow migration: small boundary, concrete evidence, reversible rollout, and the same standard
+          of care they expect from the rest of their production systems.
+        </p>
+
+        <h2>Source</h2>
+        <ul>
+          <li><a href="https://developers.openai.com/api/docs/changelog" target="_blank" rel="noreferrer">OpenAI API Changelog: Java SDK 5.0</a></li>
+        </ul>
+      </article>
+    </main>
+  </body>
+</html>
